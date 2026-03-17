@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>LUNAR BIT</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --bg: #121212;
+            --card: #1e1e1e;
+            --accent: #00ffcc;
+            --admin-accent: #ff0000;
+            --text: #fff;
+            --shadow: rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--accent), #0077cc);
+            padding: 20px;
+            text-align: center;
+            color: #fff;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .container {
+            flex: 1;
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        .coin-card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            box-shadow: 0 4px 12px var(--shadow);
+            transition: transform 0.3s ease;
+        }
+
+        .coin-card:hover {
+            transform: scale(1.02);
+        }
+
+        h2 {
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        input, select, button {
+            padding: 12px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 8px;
+            width: 100%;
+            font-size: 16px;
+            background: #2a2a2a;
+            color: var(--text);
+        }
+
+        button {
+            background: var(--accent);
+            color: #000;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        button:hover {
+            background: #00e6b3;
+        }
+
+        .admin-button {
+            background: var(--admin-accent);
+            color: #fff;
+        }
+
+        .admin-button:hover {
+            background: #cc0000;
+        }
+
+        canvas {
+            width: 100%;
+            height: 300px;
+            background: var(--card);
+            border-radius: 8px;
+        }
+
+        .spin-result {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        footer {
+            background: var(--bg);
+            color: #888;
+            text-align: center;
+            padding: 15px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .coin-card {
+                padding: 15px;
+            }
+
+            input, select, button {
+                font-size: 14px;
+            }
+
+            canvas {
+                height: 250px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 5px;
+            }
+
+            .coin-card {
+                padding: 10px;
+            }
+
+            input, select, button {
+                font-size: 12px;
+            }
+
+            canvas {
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>LUNAR BIT</h1>
+    </header>
+
+    <div class="container">
+        <!-- Login Section -->
+        <div id="loginSection">
+            <div class="coin-card">
+                <h2>Login / Register</h2>
+                <input type="text" id="loginUsername" placeholder="Username">
+                <input type="password" id="loginPassword" placeholder="Password">
+                <button onclick="loginUser()">Login</button>
+                <button onclick="showRegister()">Register</button>
+                <p id="loginResult"></p>
+            </div>
+        </div>
+
+        <div id="registerSection" style="display: none;">
+            <div class="coin-card">
+                <h2>Register</h2>
+                <input type="email" id="registerEmail" placeholder="Email">
+                <input type="text" id="registerUsername" placeholder="Username">
+                <input type="password" id="registerPassword" placeholder="Password">
+                <button onclick="registerUser()">Register</button>
+                <button onclick="showLogin()">Kembali</button>
+                <p id="registerResult"></p>
+            </div>
+        </div>
+
+        <div id="verifyEmailSection" style="display: none;">
+            <div class="coin-card">
+                <h2>Verifikasi Email</h2>
+                <p>Kami telah mengirimkan token verifikasi ke email Anda.</p>
+                <p><strong>Token:</strong> <span id="verificationToken"></span></p>
+                <input type="text" id="inputVerificationToken" placeholder="Masukkan token">
+                <button onclick="verifyEmail()">Verifikasi</button>
+                <button onclick="showRegister()">Kembali</button>
+                <p id="verifyResult"></p>
+            </div>
+        </div>
+
+        <!-- Main Section -->
+        <div id="mainSection" style="display: none;">
+            <div class="coin-card">
+                <h2>Harga LBIT</h2>
+                <canvas id="lbitChart"></canvas>
+            </div>
+
+            <div class="coin-card">
+                <h2>Trading LBIT</h2>
+                <label>Harga LBIT Saat Ini: <span id="lbitPrice">1000</span> LCOIN</label>
+                <input type="number" id="tradeAmount" placeholder="Jumlah LBIT">
+                <button onclick="buyLBIT()">Beli LBIT</button>
+                <button onclick="sellLBIT()">Jual LBIT</button>
+                <p id="tradeResult"></p>
+            </div>
+
+            <div class="coin-card">
+                <h2>Tukar LBIT ke LCOIN</h2>
+                <label>Harga LCOIN: <span id="lcoinPrice">10</span> LCOIN</label>
+                <input type="number" id="tokenAmount" placeholder="Jumlah LBIT">
+                <button onclick="convertLBITToLCOIN()">Tukar</button>
+                <p id="tokenResult"></p>
+            </div>
+
+            <div class="coin-card">
+                <h2>Saldo Anda</h2>
+                <p>LCOIN: <span id="lcoinBalance">0</span></p>
+                <p>LBIT: <span id="lbitBalance">0</span></p>
+                <button onclick="logoutUser()">Logout</button>
+            </div>
+
+            <!-- Admin Panel (Hanya untuk Admin) -->
+            <div id="adminPanel" style="display: none;">
+                <div class="coin-card">
+                    <h2>🔧 Panel Admin</h2>
+                    <input type="text" id="adminTargetUser" placeholder="Username Target">
+                    <input type="number" id="adminAddLCOIN" placeholder="Tambah LCOIN">
+                    <input type="number" id="adminAddLBIT" placeholder="Tambah LBIT">
+                    <button class="admin-button" onclick="adminAddCoins()">Tambahkan</button>
+
+                    <input type="number" id="adminSetPrice" placeholder="Harga LBIT Baru">
+                    <button class="admin-button" onclick="adminSetPrice()">Ubah Harga</button>
+
+                    <button class="admin-button" onclick="adminListUsers()">Lihat Semua Pengguna</button>
+                    <p id="adminUserList"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 LUNAR BIT. All rights reserved.</p>
+    </footer>
+
+    <!-- Chart.js untuk grafik -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Simulasi database pengguna
+        const users = {};
+        let currentUser = null;
+        let lbitPrice = 1000; // Harga LBIT dalam LCOIN
+        let lcoinPrice = 10;   // Harga LCOIN (tetap)
+        let userCount = 0;
+        let chartData = { labels: [], datasets: [{ label: 'Harga LBIT', data: [], borderColor: '#00ffcc', fill: false }] };
+        const lbitChart = new Chart(document.getElementById('lbitChart'), { type: 'line', data: chartData });
+
+        // Fungsi Register (Tidak ada koin otomatis)
+        function registerUser() {
+            const email = document.getElementById('registerEmail').value.trim();
+            const username = document.getElementById('registerUsername').value.trim();
+            const password = document.getElementById('registerPassword').value.trim();
+            const result = document.getElementById('registerResult');
+
+            if (!email || !username || !password) {
+                result.textContent = "Email, username, dan password wajib diisi.";
+                return;
+            }
+
+            if (users[username]) {
+                result.textContent = "Username sudah terdaftar.";
+                return;
+            }
+
+            // Simulasi token verifikasi acak
+            const verificationToken = Math.floor(100000 + Math.random() * 900000);
+
+            // Simpan pengguna dengan saldo 0
+            users[username] = {
+                email,
+                password,
+                verificationToken,
+                lcoin: 0,
+                lbit: 0,
+                userCount: 0,
+                verified: false
+            };
+
+            result.textContent = "Registrasi berhasil! Silakan cek email Anda untuk verifikasi.";
+            document.getElementById('verificationToken').textContent = verificationToken;
+            document.getElementById('verifyEmailSection').style.display = 'block';
+            document.getElementById('registerSection').style.display = 'none';
+        }
+
+        // Fungsi Verifikasi Email
+        function verifyEmail() {
+            const inputToken = document.getElementById('inputVerificationToken').value.trim();
+            const username = Object.keys(users).find(key => users[key].email === document.getElementById('registerEmail').value);
+            const result = document.getElementById('verifyResult');
+
+            if (!username) {
+                result.textContent = "Email tidak ditemukan.";
+                return;
+            }
+
+            const user = users[username];
+            if (inputToken !== user.verificationToken.toString()) {
+                result.textContent = "Token salah. Silakan coba lagi.";
+                return;
+            }
+
+            user.verified = true;
+            result.textContent = "Email berhasil diverifikasi! Silakan login.";
+            document.getElementById('verifyEmailSection').style.display = 'none';
+            showLogin();
+        }
+
+        // Fungsi Login
+        function loginUser() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            const result = document.getElementById('loginResult');
+
+            if (!users[username] || users[username].password !== password) {
+                result.textContent = "Username atau password salah.";
+                return;
+            }
+
+            if (!users[username].verified) {
+                result.textContent = "Email belum diverifikasi. Silakan cek email Anda.";
+                return;
+            }
+
+            currentUser = users[username];
+            result.textContent = "Login berhasil!";
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('registerSection').style.display = 'none';
+            document.getElementById('verifyEmailSection').style.display = 'none';
+            document.getElementById('mainSection').style.display = 'block';
+            updateUI();
+
+            // Tampilkan panel admin jika user adalah admin
+            if (username === "admin") {
+                document.getElementById('adminPanel').style.display = 'block';
+            }
+        }
+
+        // Fungsi Update UI
+        function updateUI() {
+            if (!currentUser) return;
+            document.getElementById('lcoinBalance').textContent = currentUser.lcoin.toFixed(2);
+            document.getElementById('lbitBalance').textContent = currentUser.lbit.toFixed(4);
+            document.getElementById('lbitPrice').textContent = lbitPrice;
+            document.getElementById('lcoinPrice').textContent = lcoinPrice;
+            chartData.labels.push(new Date().toLocaleTimeString());
+            chartData.datasets[0].data.push(lbitPrice);
+            lbitChart.update();
+        }
+
+        // Fungsi Logout
+        function logoutUser() {
+            currentUser = null;
+            document.getElementById('mainSection').style.display = 'none';
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('adminPanel').style.display = 'none';
+        }
+
+        // Fungsi Navigasi
+        function showRegister() {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('registerSection').style.display = 'block';
+        }
+
+        function showLogin() {
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('registerSection').style.display = 'none';
+            document.getElementById('verifyEmailSection').style.display = 'none';
+        }
+
+        // Fungsi Trading
+        function buyLBIT() {
+            if (!currentUser) return;
+            const amount = parseFloat(document.getElementById('tradeAmount').value);
+            if (isNaN(amount) || amount <= 0 || currentUser.lcoin < amount * lbitPrice) {
+                document.getElementById('tradeResult').textContent = "Masukkan jumlah yang valid atau cek saldo.";
+                return;
+            }
+            currentUser.lcoin -= amount * lbitPrice;
+            currentUser.lbit += amount;
+            currentUser.userCount += 1;
+            updateUI();
+            document.getElementById('tradeResult').textContent = `Berhasil membeli ${amount} LBIT. Total pengguna: ${currentUser.userCount}`;
+        }
+
+        function sellLBIT() {
+            if (!currentUser) return;
+            const amount = parseFloat(document.getElementById('tradeAmount').value);
+            if (isNaN(amount) || amount <= 0 || currentUser.lbit < amount) {
+                document.getElementById('tradeResult').textContent = "Masukkan jumlah yang valid atau cek saldo.";
+                return;
+            }
+            currentUser.lcoin += amount * lbitPrice;
+            currentUser.lbit -= amount;
+            updateUI();
+            document.getElementById('tradeResult').textContent = `Berhasil menjual ${amount} LBIT.`;
+        }
+
+        function convertLBITToLCOIN() {
+            if (!currentUser) return;
+            const amount = parseFloat(document.getElementById('tokenAmount').value);
+            if (isNaN(amount) || amount <= 0 || currentUser.lbit < amount) {
+                document.getElementById('tokenResult').textContent = "Masukkan jumlah yang valid atau cek saldo.";
+                return;
+            }
+            const lcoinReceived = amount * lbitPrice;
+            currentUser.lbit -= amount;
+            currentUser.lcoin += lcoinReceived;
+            updateUI();
+            document.getElementById('tokenResult').textContent = `Berhasil menukar ${amount} LBIT ke ${lcoinReceived.toFixed(2)} LCOIN.`;
+        }
+
+        // Fungsi Admin: Tambahkan koin ke pengguna
+        function adminAddCoins() {
+            const targetUser = document.getElementById('adminTargetUser').value.trim();
+            const lcoin = parseFloat(document.getElementById('adminAddLCOIN').value);
+            const lbit = parseFloat(document.getElementById('adminAddLBIT').value);
+
+            if (!users[targetUser]) {
+                alert("Pengguna tidak ditemukan.");
+                return;
+            }
+
+            if (!isNaN(lcoin)) users[targetUser].lcoin += lcoin;
+            if (!isNaN(lbit)) users[targetUser].lbit += lbit;
+            updateUI();
+            alert(`Berhasil menambahkan ${lcoin} LCOIN dan ${lbit} LBIT ke ${targetUser}.`);
+        }
+
+        // Fungsi Admin: Ubah harga LBIT
+        function adminSetPrice() {
+            const newPrice = parseFloat(document.getElementById('adminSetPrice').value);
+            if (isNaN(newPrice) || newPrice <= 0) {
+                alert("Harga harus angka positif.");
+                return;
+            }
+            lbitPrice = newPrice;
+            chartData.datasets[0].data[chartData.datasets[0].data.length - 1] = newPrice;
+            lbitChart.update();
+            updateUI();
+            alert(`Harga LBIT diubah menjadi ${newPrice} LCOIN.`);
+        }
+
+        // Fungsi Admin: Lihat semua pengguna
+        function adminListUsers() {
+            const userList = document.getElementById('adminUserList');
+            userList.innerHTML = "";
+            for (const [username, user] of Object.entries(users)) {
+                userList.innerHTML += `<p>${username}: ${user.lcoin} LCOIN, ${user.lbit} LBIT</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
